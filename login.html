@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Hotel Paradise</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --primary: #ff4757; --bg: #f4f6f9; --card: #ffffff; --text: #2f3542; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        
+        body { background: var(--bg); display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+        
+        .login-card { background: var(--card); padding: 35px 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); width: 100%; max-width: 400px; text-align: center; }
+        .login-card h2 { color: var(--primary); margin-bottom: 5px; font-size: 28px; }
+        .login-card p { color: #888; margin-bottom: 25px; font-size: 14px; }
+        
+        .input-group { margin-bottom: 15px; text-align: left; }
+        .input-group input { width: 100%; padding: 14px; border: 2px solid #eee; border-radius: 10px; font-size: 14px; outline: none; transition: 0.3s; }
+        .input-group input:focus { border-color: var(--primary); }
+        
+        .btn { width: 100%; border: none; padding: 14px; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer; transition: 0.3s; margin-bottom: 10px; }
+        .btn-primary { background: var(--primary); color: white; box-shadow: 0 4px 15px rgba(255, 71, 87, 0.3); }
+        .btn-primary:active { transform: scale(0.98); }
+        
+        .btn-outline { background: transparent; color: var(--primary); border: 2px solid var(--primary); }
+        
+        .divider { display: flex; align-items: center; text-align: center; margin: 20px 0; color: #aaa; font-size: 12px; }
+        .divider::before, .divider::after { content: ''; flex: 1; border-bottom: 1px solid #eee; }
+        .divider:not(:empty)::before { margin-right: .25em; }
+        .divider:not(:empty)::after { margin-left: .25em; }
+
+        .google-btn { background: white; color: #444; border: 1px solid #ddd; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .google-btn img { width: 20px; }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+        <h2>Hotel Paradise</h2>
+        <p id="status-text">Sign in to order your favorite food</p>
+        
+        <div class="input-group">
+            <input type="email" id="email" placeholder="Email Address (e.g. test@gmail.com)">
+        </div>
+        <div class="input-group">
+            <input type="password" id="password" placeholder="Password (Min 6 chars)">
+        </div>
+
+        <button class="btn btn-primary" onclick="loginWithEmail()">Login</button>
+        <button class="btn btn-outline" onclick="signUpWithEmail()">Create New Account</button>
+
+        <div class="divider">OR</div>
+
+        <button class="btn google-btn" onclick="loginWithGoogle()">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/5/53/Google_%22G%22_Logo.svg" alt="Google">
+            Continue with Google
+        </button>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyB2LeSvw9HmMMdepyfuuuabzKTZckHXanM",
+            authDomain: "dashboard-restaurant-web.firebaseapp.com",
+            projectId: "dashboard-restaurant-web"
+        };
+
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+        const auth = firebase.auth();
+
+        // 1. SMART REDIRECT SYSTEM (Admin vs Customer)
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                // Agar email Admin ka hai
+                if (user.email && user.email.toLowerCase() === "adminparadise@gmail.com") {
+                    window.location.href = 'admin.html';
+                } else {
+                    // Agar koi aam customer hai
+                    window.location.href = 'index.html';
+                }
+            }
+        });
+
+        // 2. Google Login ke baad bhi same logic
+        auth.getRedirectResult().then((result) => {
+            if (result.user) {
+                if (result.user.email && result.user.email.toLowerCase() === "adminparadise@gmail.com") {
+                    window.location.href = 'admin.html';
+                } else {
+                    window.location.href = 'index.html';
+                }
+            }
+        }).catch((error) => {
+            console.error(error);
+            alert("Google Login Error: " + error.message);
+        });
+
+        function loginWithGoogle() {
+            document.getElementById('status-text').innerText = "Redirecting to Google...";
+            const provider = new firebase.auth.GoogleAuthProvider();
+            auth.signInWithRedirect(provider);
+        }
+
+        function loginWithEmail() {
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value.trim();
+            
+            if(!email || !password) { alert("Bhai, Email aur Password dono daal!"); return; }
+
+            document.getElementById('status-text').innerText = "Logging in...";
+            auth.signInWithEmailAndPassword(email, password).catch((error) => {
+                alert("Login Failed: " + error.message);
+                document.getElementById('status-text').innerText = "Sign in to order your favorite food";
+            });
+        }
+
+        function signUpWithEmail() {
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value.trim();
+            
+            if(!email) { alert("Bhai, koi email daal pehle (e.g. a@b.com)"); return; }
+            if(password.length < 6) { alert("Password kam se kam 6 letters ka hona chahiye!"); return; }
+
+            document.getElementById('status-text').innerText = "Creating account...";
+            auth.createUserWithEmailAndPassword(email, password).then(() => {
+                alert("Account created successfully! You are now logged in.");
+            }).catch((error) => {
+                alert("Signup Failed: " + error.message);
+                document.getElementById('status-text').innerText = "Sign in to order your favorite food";
+            });
+        }
+    </script>
+</body>
+</html>

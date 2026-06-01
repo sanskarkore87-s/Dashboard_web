@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel Paradise | Order Online</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="customer.css">
+</head>
+<body>
+
+        <nav class="navbar">
+        <h2>Hotel Paradise</h2>
+        <div class="nav-links">
+            <a href="#filter-bar">MENU</a>
+            <a href="#reviews-section">ABOUT</a>
+            <a href="#contact-section">CONTACT</a>
+        </div>
+        <button id="auth-btn" class="login-btn" onclick="handleAuthClick()">Login <i class="fas fa-sign-in-alt"></i></button>
+    </nav>
+    
+    <div id="live-tracker-container" style="padding: 0 20px;"></div>
+
+    <header class="hero">
+        <h1>Taste The Luxury</h1>
+    </header>
+
+    <div class="category-slider" id="filter-bar">
+        <button class="cat-btn active" onclick="filterMenu('All')">ALL</button>
+        <button class="cat-btn" onclick="filterMenu('Starter')">STARTER</button>
+        <button class="cat-btn" onclick="filterMenu('Soup')">SOUP</button>
+        <button class="cat-btn" onclick="filterMenu('Main Course')">MAIN COURSE</button>
+        <button class="cat-btn" onclick="filterMenu('Rice')">RICE</button>
+        <button class="cat-btn" onclick="filterMenu('Thai Curry')">THAI CURRY</button>
+        <button class="cat-btn" onclick="filterMenu('Beverages')">BEVERAGES</button>
+    </div>
+
+    <section class="menu-container">
+        <div id="customerMenuGrid"><p style="text-align: center;">Loading menu...</p></div>
+    </section>
+
+    <footer class="footer-section" id="reviews-section">
+        <h3 style="margin-bottom: 20px; color: var(--text);">Customer Reviews</h3>
+        <div class="review-box">
+            <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i></div>
+            <p style="font-style: italic; font-size: 14px;">"The Paneer Kabab is out of this world! Perfect ambiance and luxury packaging."</p>
+            <p style="font-weight: bold; margin-top: 5px; font-size: 13px; color: var(--text);">- Amit Verma</p>
+        </div>
+        <div class="review-box">
+            <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+            <p style="font-style: italic; font-size: 14px;">"Best authentic flavors in Pune. Highly recommended!"</p>
+            <p style="font-weight: bold; margin-top: 5px; font-size: 13px; color: var(--text);">- Priya Mehta</p>
+        </div>
+
+        <div class="contact-info" id="contact-section">
+            <h3 style="color: var(--text); margin-bottom: 10px;">Visit Us</h3>
+            <p><i class="fas fa-clock" style="color:var(--primary);"></i> <strong>Timings:</strong> 11:00 AM - 11:30 PM (Mon-Sun)</p>
+            <p><i class="fas fa-phone-alt" style="color:var(--primary);"></i> <strong>Call us:</strong> +91 93725 49949</p>
+            <p><i class="fas fa-map-marker-alt" style="color:var(--primary);"></i> <strong>Location:</strong> Main Road, Uttam Nagar, Pune, Maharashtra</p>
+            <div class="map-box">
+                <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d121059.04360434078!2d73.7805654109724!3d18.524603553428986!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bc2bf2e67461101%3A0x828d43bf9d9ee343!2sPune%2C%20Maharashtra!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin" loading="lazy"></iframe>
+            </div>
+        </div>
+    </footer>
+
+    <div class="cart-bar" id="cart-bar" style="display: none;">
+        <div><span id="cart-count">0</span> Items | ₹<span id="cart-total">0</span></div>
+        <button class="checkout-btn" onclick="openCheckout()">Checkout →</button>
+    </div>
+
+    <div id="checkout-modal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeCheckout()">×</button>
+            <h2 style="margin-bottom: 20px; color: var(--primary);">Complete Order</h2>
+            
+            <div class="radio-group" id="order-type-group">
+                <label class="radio-label selected"><input type="radio" name="orderType" value="Dine In" checked onchange="handleTypeChange()"> Dine In</label>
+                <label class="radio-label"><input type="radio" name="orderType" value="Takeaway" onchange="handleTypeChange()"> Takeaway</label>
+                <label class="radio-label"><input type="radio" name="orderType" value="Home Delivery" onchange="handleTypeChange()"> Home Delivery</label>
+            </div>
+
+            <div class="form-group">
+                <label>Name (Mandatory)</label>
+                <input type="text" id="cust-name" placeholder="Enter your name">
+            </div>
+            
+            <div class="form-group">
+                <label>Phone Number (Mandatory)</label>
+                <input type="tel" id="cust-phone" placeholder="Enter mobile number">
+            </div>
+
+            <div class="form-group" id="address-group" style="display: none;">
+                <label>Delivery Address (Mandatory)</label>
+                <textarea id="cust-address" placeholder="Enter full address" rows="3"></textarea>
+            </div>
+
+            <button class="place-order-btn" onclick="submitOrder()">Place Order (₹<span id="modal-total">0</span>)</button>
+        </div>
+    </div>
+    <div id="profile-modal" class="modal">
+        <div class="modal-content" style="max-height: 85vh; padding: 25px; border-radius: 20px 20px 0 0; background: white;">
+            <button class="close-btn" onclick="closeProfile()">×</button>
+            
+            <div style="text-align: center; border-bottom: 2px dashed #eee; padding-bottom: 20px; margin-bottom: 20px;">
+                <div style="background: var(--primary); color: white; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px auto; font-size: 24px;">
+                    <i class="fas fa-user"></i>
+                </div>
+                <h3 id="prof-name" style="color: var(--text); font-size: 20px; margin-bottom: 5px;">Customer Name</h3>
+                <p id="prof-email" style="color: var(--text-muted); font-size: 13px; margin-bottom: 3px;"><i class="fas fa-envelope"></i> email@test.com</p>
+                <p id="prof-phone" style="color: var(--text-muted); font-size: 13px; margin-bottom: 15px;"><i class="fas fa-phone-alt"></i> Phone Not Linked</p>
+                
+                <button onclick="logoutUser()" style="background: #fff5f5; color: #ff4757; border: 1px solid #ffccd0; padding: 6px 15px; border-radius: 20px; font-size: 12px; font-weight: bold; cursor: pointer;"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </div>
+
+            <h4 style="color: var(--text); margin-bottom: 15px; font-size: 16px;"><i class="fas fa-history" style="color: var(--primary);"></i> Your Past Orders</h4>
+            <div id="pastOrdersListGrid" style="overflow-y: auto; max-height: 35vh; padding-right: 5px;">
+                <p style="text-align: center; color: #888; font-size: 13px; padding: 20px;">No order history found.</p>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+
+    <script src="app.js"></script>
+</body>
+</html>
